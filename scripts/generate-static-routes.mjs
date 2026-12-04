@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { privacyHtml, termsHtml } from './legal-content.mjs';
+import { privacyHtml, termsHtml, helpHtml } from './legal-content.mjs';
 import path from 'node:path';
 
 const SITE_ORIGIN = 'https://negociodebolso.com';
@@ -146,7 +146,8 @@ for (const meta of ROUTES) {
 // sombreava o diretório, servindo um stub de redirect de 407 bytes).
 const legalPages = [
   { route: '/privacidade', html: privacyHtml(SITE_ORIGIN) },
-  { route: '/termos', html: termsHtml(SITE_ORIGIN) }
+  { route: '/termos', html: termsHtml(SITE_ORIGIN) },
+  { route: '/ajuda', html: helpHtml(SITE_ORIGIN) }
 ];
 
 for (const page of legalPages) {
