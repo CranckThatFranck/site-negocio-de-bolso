@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { privacyHtml, termsHtml } from './legal-content.mjs';
 import path from 'node:path';
 
 const SITE_ORIGIN = 'https://negociodebolso.com';
@@ -120,6 +121,9 @@ function injectMeta(baseHtml, routeMeta) {
     `<meta property="og:description" content="${routeMeta.description}" />`
   );
   html = html.replace('</head>', `${buildSeoHeadTags(routeMeta)}\n  </head>`);
+  // Sub-rotas são servidas em /rota/ — caminhos relativos (./assets/) quebrariam.
+  // O verify-dist exige root-relative, então normalizamos aqui.
+  html = html.replaceAll('"./assets/', '"/assets/').replaceAll("'./assets/", "'/assets/");
   return html;
 }
 
@@ -136,21 +140,22 @@ for (const meta of ROUTES) {
   }
 }
 
-// Redirect legado para /privacidade.html -> /privacidade
-const legacyPrivacyHtml = `<!DOCTYPE html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content="0; url=/privacidade" />
-    <link rel="canonical" href="${SITE_ORIGIN}/privacidade" />
-    <title>Redirecionando — Política de Privacidade | Negócio de Bolso</title>
-  </head>
-  <body>
-    <p>Redirecionando para <a href="/privacidade">/privacidade</a>...</p>
-  </body>
-</html>
-`;
-fs.writeFileSync(path.join(DIST_DIR, 'privacidade.html'), legacyPrivacyHtml, 'utf8');
+// Páginas legais: HTML completo e autocontido (visível para crawler, sem depender de JS).
+// Grava em <rota>/index.html E em <rota>.html porque o GitHub Pages resolve
+// /privacidade a partir de privacidade.html quando o arquivo existe (e ele
+// sombreava o diretório, servindo um stub de redirect de 407 bytes).
+const legalPages = [
+  { route: '/privacidade', html: privacyHtml(SITE_ORIGIN) },
+  { route: '/termos', html: termsHtml(SITE_ORIGIN) }
+];
+
+for (const page of legalPages) {
+  const slug = page.route.replace(/^\//, '');
+  const dir = path.join(DIST_DIR, slug);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), page.html, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, slug + '.html'), page.html, 'utf8');
+}
 
 // Gerar sitemap.xml e robots.txt atualizados
 const today = '2026-11-28';
