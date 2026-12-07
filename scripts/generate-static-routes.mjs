@@ -159,10 +159,10 @@ for (const page of legalPages) {
 }
 
 // Gerar sitemap.xml e robots.txt atualizados
-const today = '2026-11-28';
+const today = new Date().toISOString().slice(0, 10);
 const sitemapUrls = ROUTES.filter((r) => !['/privacy', '/help'].includes(r.route))
   .map((r) => {
-    const loc = r.route === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${r.route}`;
+    const loc = r.route === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${r.route}/`;
     const priority = r.route === '/' ? '1.0' : r.route.startsWith('/nichos/') ? '0.8' : '0.7';
     return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${priority}</priority>\n  </url>`;
   })
